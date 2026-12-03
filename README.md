@@ -186,7 +186,7 @@ functions](https://golang.org/pkg/text/template/#hdr-Functions)):
 | `toUTC`                | `object`                    | Parse timestamp (string, int, json.Number) and return it as UTC `time.Time`                                                                  |
 | `toTimestamp`         | `object, string [, string]` | Parse timestamp (string, int, json.Number) and output it using the given layout in the timezone that is optionally given (defaults to UTC). |
 | `levelColor`          | `string`                    | Print log level using appropriate color                                                                                                     |
-| `bunyanLevelColor`    | `string`                    | Print [bunyan](https://github.com/trentm/node-bunyan) numeric log level using appropriate color                                             |
+| `bunyanLevelColor`    | `number`                    | Print [bunyan](https://github.com/trentm/node-bunyan) numeric log level, e.g. `30` from `parseJSON`, using appropriate color                |
 | `colorBlack`          | `string`                    | Print text using black color                                                                                                                |
 | `colorRed`            | `string`                    | Print text using red color                                                                                                                  |
 | `colorGreen`          | `string`                    | Print text using green color                                                                                                                |
@@ -361,6 +361,13 @@ Output using a custom template that tries to parse JSON or fallbacks to raw form
 
 ```
 stern --template='{{.PodName}}/{{.ContainerName}} {{ with $msg := .Message | tryParseJSON }}[{{ colorGreen (toRFC3339Nano $msg.ts) }}] {{ levelColor $msg.level }} ({{ colorCyan $msg.caller }}) {{ $msg.msg }}{{ else }} {{ .Message }} {{ end }}{{"\n"}}' backend
+```
+
+Color a [bunyan](https://github.com/trentm/node-bunyan) numeric log level:
+
+```
+# Given a message like {"level": 30, "msg": "listening"}
+stern --template='{{ with $msg := .Message | tryParseJSON }}{{ bunyanLevelColor $msg.level }} {{ $msg.msg }}{{ else }}{{ .Message }}{{ end }}{{"\n"}}' backend
 ```
 
 Pretty print JSON (if it is JSON) and output it:
